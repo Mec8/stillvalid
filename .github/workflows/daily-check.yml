@@ -1,0 +1,18 @@
+name: Daily expiry check
+on:
+  schedule:
+    - cron: "0 8 * * *"   # 08:00 UTC daily (GitHub may delay a few minutes)
+  workflow_dispatch: {}    # allow manual run from the Actions tab
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger StillValid daily sweep
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}          # e.g. https://stillvalid.onrender.com
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}    # same value as Render env CRON_SECRET
+        run: |
+          curl -fsS -X POST "$SITE_URL/api/cron/check" \
+            -H "X-Cron-Secret: $CRON_SECRET" \
+            -H "Content-Type: application/json" -d '{}'
+          echo
