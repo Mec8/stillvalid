@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://stillvalid-9kbr.onrender.com/sitemap.xml
+Sitemap: https://stillvalid.tavv.top/sitemap.xml
