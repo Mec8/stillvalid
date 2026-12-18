@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free SSL Certificate Checker &amp; Expiry Alerts — StillValid</title>
+<meta name="description" content="Check any site's SSL certificate and domain expiry date free, then get email alerts 30, 14, 7 and 1 day before they expire. Monitor 1 domain free, 25 for $9/month.">
+<link rel="canonical" href="https://stillvalid.example/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="StillValid — Never let an SSL certificate expire on you">
+<meta property="og:description" content="Free SSL &amp; domain expiry checker with email alerts before your site goes down.">
+<meta property="og:url" content="https://stillvalid.example/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%2316a34a'/%3E%3Cpath d='M32 52l12 12 24-28' stroke='white' stroke-width='10' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"StillValid",
+ "applicationCategory":"UtilitiesApplication","operatingSystem":"Web",
+ "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+ "description":"Free SSL certificate and domain expiry checker with email expiry alerts."}
+</script>
+<style>
+:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f8fafc;--card:#fff;
+ --green:#16a34a;--green-d:#15803d;--amber:#d97706;--red:#dc2626;--radius:14px}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+a{color:var(--green-d)} .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);z-index:5}
+.nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-weight:800;font-size:20px;color:var(--ink);text-decoration:none}
+.logo span{color:var(--green)} .nav nav a{margin-left:22px;color:var(--muted);text-decoration:none;font-size:15px}
+.nav nav a:hover{color:var(--ink)}
+.btn{display:inline-block;background:var(--green);color:#fff!important;border:0;border-radius:10px;
+ padding:12px 22px;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--green-d)} .btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:#fff;color:var(--ink)!important;border:1px solid var(--line)}
+.hero{text-align:center;padding:64px 0 36px}
+.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.15;margin:0 0 14px;letter-spacing:-.02em}
+.hero p.sub{font-size:18px;color:var(--muted);max-width:640px;margin:0 auto 30px}
+.checker{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+ padding:22px;max-width:680px;margin:0 auto;box-shadow:0 8px 30px rgba(15,23,42,.06);text-align:left}
+.checker form{display:flex;gap:10px}
+input[type=text],input[type=email]{flex:1;min-width:0;padding:13px 15px;font-size:16px;
+ border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus{outline:2px solid var(--green);border-color:transparent}
+.hint{font-size:13px;color:var(--muted);margin-top:10px}
+.result{margin-top:18px;display:none}
+.badge{display:inline-block;padding:3px 11px;border-radius:999px;font-size:13px;font-weight:700}
+.b-ok{background:#dcfce7;color:#166534}.b-warning{background:#fef3c7;color:#92400e}
+.b-critical,.b-expired,.b-invalid{background:#fee2e2;color:#991b1b}
+.big-days{font-size:40px;font-weight:800;letter-spacing:-.02em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:16px}
+.cell{border:1px solid var(--line);border-radius:10px;padding:14px}
+.cell .k{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cell .v{font-weight:600;margin-top:3px;word-break:break-word}
+.monitor-box{margin-top:18px;border-top:1px dashed var(--line);padding-top:18px}
+.monitor-box h3{margin:0 0 6px;font-size:17px}.monitor-box p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.msg{margin-top:12px;font-size:14px}.msg.err{color:var(--red)}.msg.ok{color:var(--green-d)}
+section{padding:52px 0}h2{font-size:30px;letter-spacing:-.02em;text-align:center;margin:0 0 10px}
+.lede{text-align:center;color:var(--muted);max-width:620px;margin:0 auto 34px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.feature{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.feature h3{margin:0 0 8px;font-size:17px}.feature p{margin:0;color:var(--muted);font-size:15px}
+.pricing{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;max-width:720px;margin:0 auto}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.plan.pro{border:2px solid var(--green);position:relative}
+.plan .tag{position:absolute;top:-13px;left:24px;background:var(--green);color:#fff;
+ font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.price{font-size:38px;font-weight:800}.price small{font-size:15px;color:var(--muted);font-weight:500}
+.plan ul{list-style:none;padding:0;margin:18px 0 24px;color:#334155}
+.plan li{padding:5px 0 5px 26px;position:relative}
+.plan li::before{content:"✓";position:absolute;left:2px;color:var(--green);font-weight:800}
+.plan .btn{width:100%;text-align:center}
+.faq{max-width:720px;margin:0 auto}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-bottom:10px}
+summary{font-weight:600;cursor:pointer}details p{color:var(--muted);margin:10px 0 2px}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:14px;text-align:center}
+@media(max-width:560px){.checker form{flex-direction:column}.nav nav a{margin-left:14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="logo" href="/">Still<span>Valid</span></a>
+  <nav><a href="#checker">SSL Checker</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
+</div></header>
+
+<main>
+<div class="wrap hero" id="checker">
+  <h1>Never let an SSL certificate<br>expire on you again</h1>
+  <p class="sub">Check any site's SSL certificate and domain expiry date in seconds — free.
+  Then let StillValid email you 30, 14, 7 and 1 day before anything lapses.</p>
+
+  <div class="checker">
+    <form id="check-form">
+      <input type="text" id="domain" placeholder="example.com" autocomplete="off"
+             autocapitalize="none" spellcheck="false" aria-label="Domain to check" required>
+      <button class="btn" id="check-btn" type="submit">Check SSL</button>
+    </form>
+    <div class="hint">Free, no sign-up. We open a live TLS connection, exactly like a browser.</div>
+    <div class="msg err" id="check-error" role="alert"></div>
+
+    <div class="result" id="result">
+      <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">
+        <span class="big-days" id="r-days"></span>
+        <span class="badge" id="r-badge"></span>
+      </div>
+      <div class="grid">
+        <div class="cell"><div class="k">SSL expires</div><div class="v" id="r-ssl-exp"></div></div>
+        <div class="cell"><div class="k">Issued by</div><div class="v" id="r-issuer"></div></div>
+        <div class="cell"><div class="k">Certificate valid</div><div class="v" id="r-valid"></div></div>
+        <div class="cell"><div class="k">Domain registration expires</div><div class="v" id="r-dom-exp"></div></div>
+        <div class="cell"><div class="k">Registrar</div><div class="v" id="r-registrar"></div></div>
+        <div class="cell"><div class="k">TLS</div><div class="v" id="r-tls"></div></div>
+      </div>
+
+      <div class="monitor-box">
+        <h3>Want a warning before this expires?</h3>
+        <p>Free plan watches 1 domain. We email you 30, 14, 7 and 1 day before the
+           SSL certificate or the domain registration runs out. No card required.</p>
+        <form id="monitor-form" style="display:flex;gap:10px;flex-wrap:wrap">
+          <input type="email" id="email" placeholder="you@example.com" required aria-label="Email for alerts">
+          <button class="btn" id="monitor-btn" type="submit">Monitor free</button>
+        </form>
+        <div class="msg" id="monitor-msg" role="status"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="features"><div class="wrap">
+  <h2>Built for people who look after websites</h2>
+  <p class="lede">Auto-renewal fails silently. A forgotten client site, a card that got
+  replaced, a DNS change that broke validation — the first sign is usually a customer
+  seeing a full-page security warning.</p>
+  <div class="features">
+    <div class="feature"><h3>SSL expiry alerts</h3>
+      <p>Daily checks of the certificate your server actually serves, with email alerts
+      at 30, 14, 7 and 1 day before expiry.</p></div>
+    <div class="feature"><h3>Domain expiry alerts</h3>
+      <p>We read the registration expiry from the registry (RDAP), so a failed
+      auto-renew at any registrar gets caught in time.</p></div>
+    <div class="feature"><h3>Nothing to install</h3>
+      <p>No agents, no credentials, no DNS changes. Add a domain and we watch it
+      from the outside, like your visitors see it.</p></div>
+    <div class="feature"><h3>All your client sites</h3>
+      <p>Freelancers and small agencies: watch every client domain from one account
+      instead of a spreadsheet nobody updates.</p></div>
+  </div>
+</div></section>
+
+<section id="pricing" style="background:#fff;border-block:1px solid var(--line)"><div class="wrap">
+  <h2>Simple pricing</h2>
+  <p class="lede">Start free. Upgrade when you look after more than one site.</p>
+  <div class="pricing">
+    <div class="plan">
+      <h3>Free</h3><div class="price">$0</div>
+      <ul><li>Monitor 1 domain</li><li>SSL + domain expiry checks</li>
+      <li>Email alerts at 30/14/7/1 days</li><li>Unlimited free one-off checks</li></ul>
+      <a class="btn ghost" href="#checker">Check a domain</a>
+    </div>
+    <div class="plan pro"><span class="tag">MOST POPULAR</span>
+      <h3>Pro</h3><div class="price">$9<small>/month</small></div>
+      <ul><li>Monitor up to 25 domains</li><li>SSL + domain expiry checks</li>
+      <li>Email alerts at 30/14/7/1 days</li><li>Cancel anytime</li></ul>
+      <!-- TODO: replace with the real Gumroad product URL once created -->
+      <a class="btn" id="buy-pro" href="https://gumroad.com/l/REPLACE_ME" rel="noopener">Upgrade to Pro</a>
+      <p class="hint" style="text-align:center">Secure checkout via Gumroad. After paying,
+      paste your license key below to activate.</p>
+      <form id="activate-form" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <input type="email" id="act-email" placeholder="Email" required aria-label="Account email">
+        <input type="text" id="act-key" placeholder="License key" required aria-label="Gumroad license key">
+        <button class="btn ghost" type="submit">Activate</button>
+      </form>
+      <div class="msg" id="activate-msg" role="status"></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2>Frequently asked questions</h2>
+  <p class="lede"></p>
+  <div class="faq">
+    <details><summary>How does the free SSL checker work?</summary>
+      <p>We resolve your domain, open a real TLS connection on port 443 with the correct
+      SNI hostname, and read the certificate the server presents — the same one your
+      visitors get. We also verify the chain against the public root store and look up
+      the domain's registration expiry via RDAP.</p></details>
+    <details><summary>Why monitor a certificate that auto-renews?</summary>
+      <p>Because auto-renewal is exactly what fails quietly: expired payment cards,
+      DNS changes that break domain validation, a server migration that left the old
+      certificate behind. Monitoring catches the failure while there's still time.</p></details>
+    <details><summary>When do you send alerts?</summary>
+      <p>30, 14, 7 and 1 day before the SSL certificate expires, and on the same
+      schedule for the domain registration. Once you renew, the new date resets the
+      alerts automatically.</p></details>
+    <details><summary>Do I need to install anything or share credentials?</summary>
+      <p>No. Checks run from the outside against the public site. We never need your
+      registrar, hosting or DNS logins.</p></details>
+    <details><summary>What happens when I upgrade to Pro?</summary>
+      <p>You check out securely on Gumroad and receive a license key. Paste it into the
+      activation box above with your email and your account can monitor up to 25 domains.
+      Cancel anytime from Gumroad.</p></details>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  StillValid — SSL &amp; domain expiry monitoring for freelancers, agencies and indie makers.<br>
+  Checks are live and provided as-is; always confirm critical renewals with your CA and registrar.<br>
+  <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> ·
+  <a href="mailto:support@stillvalid.example">Contact</a>
+</div></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let checkedDomain = "";
+const fmtDate = iso => iso ? new Date(iso).toLocaleDateString("en-US",
+  {year:"numeric",month:"short",day:"numeric"}) : "—";
+
+async function postJSON(url, payload){
+  const r = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)});
+  const data = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data.error || ("Request failed ("+r.status+")"));
+  return data;
+}
+
+$("check-form").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const btn=$("check-btn"); btn.disabled=true; btn.textContent="Checking…";
+  $("check-error").textContent="";
+  try{
+    const data = await postJSON("/api/check",{domain:$("domain").value});
+    checkedDomain = data.hostname;
+    const ssl=data.ssl, dom=data.domain||{};
+    $("r-days").textContent = ssl.days_remaining>=0
+      ? ssl.days_remaining+" days left" : "Expired "+(-ssl.days_remaining)+" days ago";
+    const badge=$("r-badge"); badge.className="badge b-"+ssl.status;
+    badge.textContent={ok:"Healthy",warning:"Renew soon",critical:"Renew now",
+      expired:"Expired",invalid:"Invalid certificate"}[ssl.status]||ssl.status;
+    $("r-ssl-exp").textContent=fmtDate(ssl.expires_at);
+    $("r-issuer").textContent=ssl.issuer;
+    $("r-valid").textContent=ssl.valid?"Yes — trusted & matches hostname"
+      :(ssl.trust_error?"No — "+ssl.trust_error:"No");
+    $("r-dom-exp").textContent=dom.expires_at
+      ? fmtDate(dom.expires_at)+(dom.days_remaining!=null?" ("+dom.days_remaining+" days)":"")
+      : "Not available";
+    $("r-registrar").textContent=dom.registrar||"—";
+    $("r-tls").textContent=(ssl.tls_version||"—")+(ssl.cipher?" · "+ssl.cipher:"");
+    $("result").style.display="block";
+  }catch(err){ $("check-error").textContent=err.message; }
+  btn.disabled=false; btn.textContent="Check SSL";
+});
+
+$("monitor-form").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const btn=$("monitor-btn"); btn.disabled=true;
+  const msg=$("monitor-msg"); msg.className="msg"; msg.textContent="";
+  try{
+    const data=await postJSON("/api/monitor",
+      {email:$("email").value, domain:checkedDomain||$("domain").value});
+    msg.className="msg ok"; msg.textContent=data.message;
+  }catch(err){
+    msg.className="msg err";
+    msg.innerHTML=err.message+' <a href="#pricing">See Pro →</a>';
+  }
+  btn.disabled=false;
+});
+
+$("activate-form").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const msg=$("activate-msg"); msg.className="msg"; msg.textContent="";
+  try{
+    const data=await postJSON("/api/activate",
+      {email:$("act-email").value, license_key:$("act-key").value});
+    msg.className="msg ok"; msg.textContent=data.message;
+  }catch(err){ msg.className="msg err"; msg.textContent=err.message; }
+});
+</script>
+</body>
+</html>
