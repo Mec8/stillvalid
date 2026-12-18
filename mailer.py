@@ -1,24 +1,55 @@
-"""Alert emails via SMTP env vars; logs to stdout when SMTP is not configured.
+"""Alert emails via Resend HTTP API (preferred) or SMTP fallback.
 
-Env: SMTP_HOST, SMTP_PORT (587), SMTP_USER, SMTP_PASS, SMTP_FROM,
-     SMTP_TLS (1 = STARTTLS, default), APP_BASE_URL
+Env: RESEND_API_KEY (or SMTP_PASS when SMTP_HOST is smtp.resend.com),
+     SMTP_FROM, SMTP_HOST, SMTP_PORT (587), SMTP_USER, SMTP_TLS
+Note: Render free tier blocks outbound SMTP ports, so the HTTP API path
+is required there.
 """
 from __future__ import annotations
 
+import json
 import os
 import smtplib
+import urllib.request
 from email.message import EmailMessage
+
+
+def _resend_key() -> str | None:
+    key = os.environ.get("RESEND_API_KEY")
+    if key:
+        return key
+    if os.environ.get("SMTP_HOST") == "smtp.resend.com":
+        return os.environ.get("SMTP_PASS")
+    return None
 
 
 def send_email(to: str, subject: str, body: str) -> str:
     """Returns 'sent' or 'logged'."""
+    sender = os.environ.get("SMTP_FROM", "StillValid <alerts@tavv.top>")
+    key = _resend_key()
+    if key:
+        req = urllib.request.Request(
+            "https://api.resend.com/emails",
+            data=json.dumps(
+                {"from": sender, "to": [to], "subject": subject, "text": body}
+            ).encode(),
+            headers={
+                "Authorization": f"Bearer {key}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            resp.read()
+        return "sent"
+
     host = os.environ.get("SMTP_HOST")
     if not host:
         print(f"[email:log-only] To: {to}\nSubject: {subject}\n{body}\n---")
         return "logged"
 
     msg = EmailMessage()
-    msg["From"] = os.environ.get("SMTP_FROM", os.environ.get("SMTP_USER", "alerts@localhost"))
+    msg["From"] = sender
     msg["To"] = to
     msg["Subject"] = subject
     msg.set_content(body)
