@@ -19,6 +19,7 @@ from urllib.parse import parse_qs, urlparse
 
 import check_due
 import checker
+import mailer
 import payments
 import store
 
@@ -154,6 +155,15 @@ class Handler(BaseHTTPRequestHandler):
             )
         except ValueError:
             pass
+        if not result.get("already_monitoring"):
+            try:
+                mailer.send_welcome(
+                    email, hostname,
+                    (first or {}).get("ssl", {}).get("expires_at"),
+                    ((first or {}).get("domain") or {}).get("expires_at"),
+                )
+            except Exception as exc:  # never fail signup over email
+                print(f"[email:error] welcome to {email}: {exc}")
         self._json(200, {**result, "check": first,
                          "message": f"We'll email {email} 30, 14, 7 and 1 day before "
                                     f"{hostname} expires."})

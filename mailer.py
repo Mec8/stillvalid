@@ -34,6 +34,30 @@ def send_email(to: str, subject: str, body: str) -> str:
     return "sent"
 
 
+def send_welcome(email: str, hostname: str, ssl_expires: str | None,
+                 domain_expires: str | None) -> str:
+    subject = f"[StillValid] Now monitoring {hostname}"
+    lines = [
+        "Hi,",
+        "",
+        f"You're all set — StillValid is now monitoring {hostname}.",
+        "",
+    ]
+    if ssl_expires:
+        lines.append(f"SSL certificate expires: {ssl_expires}")
+    if domain_expires:
+        lines.append(f"Domain registration expires: {domain_expires}")
+    lines += [
+        "",
+        "We'll email you 30, 14, 7 and 1 day before either one expires,",
+        "so you can renew before visitors see security warnings.",
+        "",
+        "— StillValid",
+        "You get this email because you asked us to monitor this domain.",
+    ]
+    return send_email(email, subject, "\n".join(lines) + "\n")
+
+
 def send_expiry_alert(email: str, hostname: str, kind: str,
                       days_remaining: int, expires_at: str) -> str:
     label = "SSL certificate" if kind == "ssl" else "domain registration"
