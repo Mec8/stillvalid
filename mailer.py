@@ -1,0 +1,53 @@
+"""Alert emails via SMTP env vars; logs to stdout when SMTP is not configured.
+
+Env: SMTP_HOST, SMTP_PORT (587), SMTP_USER, SMTP_PASS, SMTP_FROM,
+     SMTP_TLS (1 = STARTTLS, default), APP_BASE_URL
+"""
+from __future__ import annotations
+
+import os
+import smtplib
+from email.message import EmailMessage
+
+
+def send_email(to: str, subject: str, body: str) -> str:
+    """Returns 'sent' or 'logged'."""
+    host = os.environ.get("SMTP_HOST")
+    if not host:
+        print(f"[email:log-only] To: {to}\nSubject: {subject}\n{body}\n---")
+        return "logged"
+
+    msg = EmailMessage()
+    msg["From"] = os.environ.get("SMTP_FROM", os.environ.get("SMTP_USER", "alerts@localhost"))
+    msg["To"] = to
+    msg["Subject"] = subject
+    msg.set_content(body)
+
+    port = int(os.environ.get("SMTP_PORT", "587"))
+    with smtplib.SMTP(host, port, timeout=20) as smtp:
+        if os.environ.get("SMTP_TLS", "1") == "1":
+            smtp.starttls()
+        user, password = os.environ.get("SMTP_USER"), os.environ.get("SMTP_PASS")
+        if user and password:
+            smtp.login(user, password)
+        smtp.send_message(msg)
+    return "sent"
+
+
+def send_expiry_alert(email: str, hostname: str, kind: str,
+                      days_remaining: int, expires_at: str) -> str:
+    label = "SSL certificate" if kind == "ssl" else "domain registration"
+    when = "has expired" if days_remaining < 0 else f"expires in {days_remaining} day(s)"
+    subject = f"[StillValid] {hostname}: {label} {when}"
+    body = (
+        f"Hi,\n\n"
+        f"The {label} for {hostname} {when} (expiry: {expires_at}).\n\n"
+        + (
+            "Renew it before visitors start seeing browser security warnings.\n"
+            if kind == "ssl"
+            else "Renew it with your registrar before the domain, website and email go down.\n"
+        )
+        + "\n— StillValid\n"
+        + "You get these alerts because you asked us to monitor this domain.\n"
+    )
+    return send_email(email, subject, body)

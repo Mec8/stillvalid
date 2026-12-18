@@ -1,0 +1,37 @@
+# Render free-tier blueprint (https://render.com/docs/blueprint-spec)
+# Free web service only — no paid cron. Daily checks run via GitHub Actions
+# calling POST /api/cron/check (see DEPLOY.md / README).
+# NOTE: free services sleep when idle and the filesystem is ephemeral —
+# SQLite data is lost on redeploy/restart. Fine for validation; move to a
+# persistent disk (paid) or free Postgres (Supabase/Neon) before real users.
+services:
+  - type: web
+    name: stillvalid
+    runtime: python
+    plan: free
+    buildCommand: "true"          # stdlib only, nothing to install
+    startCommand: "python3 app.py"
+    healthCheckPath: /health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PYTHON_VERSION
+        value: "3.12.3"
+      # Fill these in the Render dashboard (Environment tab).
+      # sync: false = Render prompts for the value, nothing secret in git.
+      - key: CRON_SECRET
+        sync: false               # long random string; same value in GitHub Actions secret
+      - key: GUMROAD_PRODUCT_ID
+        sync: false               # empty until the Gumroad product exists
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: SMTP_TLS
+        value: "1"
