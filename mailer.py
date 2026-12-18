@@ -117,10 +117,10 @@ def _row(label: str, date: str | None) -> str:
       <tr>
         <td style="padding:14px 16px;border-bottom:1px solid #e2e8f0;">
           <div style="font-size:13px;color:#64748b;">{html_lib.escape(label)}</div>
-          <div style="font-size:16px;font-weight:600;color:#0f172a;margin-top:2px;">{_fmt_date(date) or "—"}</div>
+          <div style="font-size:16px;font-weight:600;color:#0f172a;margin-top:2px;white-space:nowrap;">{_fmt_date(date) or "—"}</div>
         </td>
         <td style="padding:14px 16px;border-bottom:1px solid #e2e8f0;text-align:right;vertical-align:middle;">
-          <span style="display:inline-block;padding:4px 10px;border-radius:999px;background:{bg};color:{fg};font-size:12px;font-weight:600;">{text}</span>
+          <span style="display:inline-block;padding:4px 10px;border-radius:999px;background:{bg};color:{fg};font-size:12px;font-weight:600;white-space:nowrap;">{text}</span>
         </td>
       </tr>"""
 
@@ -128,30 +128,30 @@ def _row(label: str, date: str | None) -> str:
 def _layout(heading: str, intro: str, rows_html: str, note: str) -> str:
     return f"""<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no"><meta name="x-apple-disable-message-reformatting"></head>
 <body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;padding:32px 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;padding:16px 8px;">
     <tr><td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;">
-        <tr><td style="padding:24px 28px 0;">
+        <tr><td style="padding:20px 20px 0;">
           <div style="font-size:18px;font-weight:700;color:#0f172a;">&#9989; StillValid</div>
         </td></tr>
-        <tr><td style="padding:16px 28px 0;">
-          <h1 style="margin:0;font-size:22px;line-height:1.3;color:#0f172a;">{heading}</h1>
+        <tr><td style="padding:14px 20px 0;">
+          <h1 style="margin:0;font-size:20px;line-height:1.3;color:#0f172a;">{heading}</h1>
           <p style="margin:10px 0 0;font-size:15px;line-height:1.6;color:#475569;">{intro}</p>
         </td></tr>
-        <tr><td style="padding:20px 28px 4px;">
+        <tr><td style="padding:18px 20px 4px;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e2e8f0;border-radius:12px;border-collapse:separate;overflow:hidden;">
             {rows_html}
           </table>
         </td></tr>
-        <tr><td style="padding:16px 28px 0;">
+        <tr><td style="padding:14px 20px 0;">
           <p style="margin:0;font-size:14px;line-height:1.6;color:#475569;">{note}</p>
         </td></tr>
-        <tr><td style="padding:20px 28px 28px;">
+        <tr><td style="padding:18px 20px 24px;">
           <a href="{SITE}" style="display:inline-block;padding:11px 20px;border-radius:10px;background:#0f172a;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;">Check another domain</a>
         </td></tr>
-        <tr><td style="padding:16px 28px;border-top:1px solid #e2e8f0;background:#f8fafc;">
+        <tr><td style="padding:14px 20px;border-top:1px solid #e2e8f0;background:#f8fafc;">
           <p style="margin:0;font-size:12px;line-height:1.6;color:#94a3b8;">
             You get this email because you asked StillValid to monitor this domain.<br>
             <a href="{SITE}" style="color:#64748b;">stillvalid.tavv.top</a>
@@ -191,7 +191,7 @@ def send_welcome(email: str, hostname: str, ssl_expires: str | None,
     if domain_expires:
         rows += _row("Domain registration", domain_expires)
     html = _layout(
-        f"Now monitoring {html_lib.escape(hostname)}",
+        f'Now monitoring <a href="https://{html_lib.escape(hostname)}" style="color:#0f172a;text-decoration:none;">{html_lib.escape(hostname)}</a>',
         "You're all set. Here's where things stand today — we'll warn you "
         "30, 14, 7 and 1 day before either expiry.",
         rows,
