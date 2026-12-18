@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import smtplib
+import urllib.error
 import urllib.request
 from email.message import EmailMessage
 
@@ -36,11 +37,17 @@ def send_email(to: str, subject: str, body: str) -> str:
             headers={
                 "Authorization": f"Bearer {key}",
                 "Content-Type": "application/json",
+                "User-Agent": "StillValid/1.0 (+https://stillvalid.tavv.top)",
             },
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            resp.read()
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                resp.read()
+        except urllib.error.HTTPError as exc:
+            raise RuntimeError(
+                f"Resend API {exc.code}: {exc.read().decode(errors='replace')[:300]}"
+            ) from exc
         return "sent"
 
     host = os.environ.get("SMTP_HOST")
