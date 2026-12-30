@@ -80,8 +80,14 @@ class Handler(BaseHTTPRequestHandler):
     # -- routes ----------------------------------------------------------
     def do_GET(self):
         parsed = urlparse(self.path)
-        if parsed.path in ("/", "/index.html", "/ssl-checker", "/pricing"):
+        if parsed.path in ("/", "/index.html", "/pricing"):
             self._serve_file(STATIC / "index.html", "text/html; charset=utf-8")
+        elif parsed.path in ("/ssl-checker", "/ssl-checker.html"):
+            self._serve_file(STATIC / "ssl-checker.html", "text/html; charset=utf-8")
+        elif parsed.path in ("/domain-expiry-checker", "/domain-expiry-checker.html"):
+            self._serve_file(STATIC / "domain-expiry-checker.html", "text/html; charset=utf-8")
+        elif parsed.path in ("/ssl-expiry-alert", "/ssl-expiry-alert.html"):
+            self._serve_file(STATIC / "ssl-expiry-alert.html", "text/html; charset=utf-8")
         elif parsed.path in ("/privacy", "/privacy.html"):
             self._serve_file(STATIC / "privacy.html", "text/html; charset=utf-8")
         elif parsed.path in ("/terms", "/terms.html"):
